@@ -5,6 +5,7 @@
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
+src/robotic_world_model/assets/data/**/*.csv filter=lfs diff=lfs merge=lfs -text
 
 *.bat text eol=crlf
 *.sh text eol=lf

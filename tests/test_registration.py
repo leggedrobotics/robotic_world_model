@@ -7,22 +7,28 @@
 
 import gymnasium as gym
 
+from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry
+
 import robotic_world_model.tasks  # noqa: F401
 
 
 def test_task_registrations():
     """The project tasks must expose valid environment and agent entry points."""
+    config = "robotic_world_model.tasks.velocity.config"
     expected = {
-        "RoboticWorldModel-Velocity-Anymal-D": {
-            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
-            "env_cfg_entry_point": "robotic_world_model.tasks.velocity.config.anymal_d.env_cfg:VelocityEnvCfg",
-            "default_agent": "rsl_rl",
-        },
+        "AnymalD-WorldModel": "anymal_d.flat_env_cfg:AnymalDFlatEnvCfg",
+        "AnymalD-Imagination": "anymal_d.flat_env_cfg:AnymalDFlatImaginationEnvCfg",
+        "AnymalD-Visualize": "anymal_d.flat_env_cfg:AnymalDFlatVisualizeEnvCfg",
+        "G1-WorldModel": "g1.flat_env_cfg:G1FlatEnvCfg",
+        "G1-Imagination": "g1.flat_env_cfg:G1FlatImaginationEnvCfg",
+        "G1-Visualize": "g1.flat_env_cfg:G1FlatVisualizeEnvCfg",
     }
 
-    for task_id, expected_values in expected.items():
+    for name, env_cfg_entry_point in expected.items():
+        task_id = f"RoboticWorldModel-Velocity-Flat-{name}"
         spec = gym.spec(task_id)
-        assert spec.entry_point == expected_values["entry_point"]
-        assert spec.kwargs["env_cfg_entry_point"] == expected_values["env_cfg_entry_point"]
-        if "default_agent" in expected_values:
-            assert spec.kwargs["default_agent"] == expected_values["default_agent"]
+        assert spec.kwargs["env_cfg_entry_point"] == f"{config}.{env_cfg_entry_point}"
+        assert spec.kwargs["default_agent"] == "rsl_rl"
+        for key in spec.kwargs:
+            if key.endswith("_cfg_entry_point"):
+                load_cfg_from_registry(task_id, key)

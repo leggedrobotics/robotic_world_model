@@ -1,0 +1,17 @@
+# ignore .git related folders
+.git/
+.gitignore
+# ignore logs
+**/logs/
+**/outputs/
+**/videos/
+**/wandb/
+# ignore docker
+docker/cluster/exports/
+# ignore __pycache__
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.egg-info/
+# ignore uv environment
+.venv/

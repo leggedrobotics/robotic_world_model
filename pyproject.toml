@@ -107,6 +107,7 @@ override-dependencies = [
 "ovstage" = { index = "pypi-public" }
 "ovstorage" = { index = "pypi-public" }
 "physx-usd-schemas" = { index = "pypi-public" }
+"rsl-rl-lib-extras" = { path = "../rsl_rl_rwm", editable = true }
 "torch" = { index = "pytorch-cu130" }
 "torchvision" = { index = "pytorch-cu130" }
 
@@ -165,6 +166,7 @@ markers = [
 
 [tool.codespell]
 skip = "*.usd,*.usda,*.usdc,*.json,*.onnx,*.pt,*.mp4,*.data,uv.lock,logs"
+ignore-words-list = "haa"
 
 [[tool.uv.index]]
 url = "https://pypi.nvidia.com"
@@ -179,4 +181,3 @@ explicit = true
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
-

@@ -1,22 +1,90 @@
-# robotic_world_model
+# Robotic World Model
 
-An installable downstream Isaac Lab task package with a standard uv `src` layout.
+[![Isaac Lab](https://img.shields.io/badge/IsaacLab-3.1.0-silver)](https://isaac-sim.github.io/IsaacLab)
+[![IsaacSim](https://img.shields.io/badge/IsaacSim-6.2.0%20(optional)-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
+[![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://docs.python.org/3/whatsnew/3.12.html)
+[![Linux platform](https://img.shields.io/badge/platform-linux--64-orange.svg)](https://releases.ubuntu.com/22.04/)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![License](https://img.shields.io/badge/license-BSD--3-yellow.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
-The registered tasks are:
-- `RoboticWorldModel-Velocity-Anymal-D`
+Model-based reinforcement learning for legged locomotion with [Isaac Lab](https://github.com/isaac-sim/IsaacLab) and
+[RSL-RL](https://github.com/leggedrobotics/rsl_rl). A recurrent world model learns the dynamics of the robot, and the
+policy is optimized with PPO on rollouts imagined by that model.
 
-## Implement the Task
+<table>
+  <tr>
+    <th width="48%">Robotic World Model (RWM)</th>
+    <th width="52%">Uncertainty-Aware Robotic World Model (RWM-U)</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/rwm.jpg" alt="Imagined rollouts of RWM, the simulated ground truth and the hardware deployment over time">
+      <br>
+      <sub>From the paper: imagination, ground truth and hardware deployment.</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/rwm_u.jpg" alt="Hardware deployment of policies learned offline with RWM-U for different uncertainty penalties">
+      <br>
+      <sub>From the paper: hardware deployment of policies learned offline.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Online.</b> The world model is learned from the interaction of the robot, and the policy is optimized on
+      its rollouts together with imagined ones (MBPO-PPO).
+    </td>
+    <td valign="top">
+      <b>Offline.</b> The imagined rewards are penalized with the epistemic uncertainty of a world model ensemble, and
+      the policy is optimized from a fixed dataset without any interaction (MOPO-PPO).
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://arxiv.org/abs/2501.10100">Paper</a> ·
+      <a href="https://sites.google.com/view/roboticworldmodel">Project page</a>
+    </td>
+    <td align="center">
+      <a href="https://arxiv.org/abs/2504.16680">Paper</a> ·
+      <a href="https://sites.google.com/view/uncertainty-aware-rwm">Project page</a>
+    </td>
+  </tr>
+</table>
 
-This project contains task scaffolding. Before running or training, replace `MISSING` configuration values and
-implement functions that raise `NotImplementedError`. Define the scene and robot assets, physics and timing,
-action and observation spaces, rewards, termination conditions, and reset behavior. Manager-based task terms live
-in the family's `mdp` package. Define assets in the scene configuration; direct environments inherit scene creation
-from the framework. If AMP is selected, implement reference-motion collection as well. Direct AMP tasks must also
-update observation history and supply `self.extras["amp_obs"]` on every step.
+## News
 
-Registrations and agent configurations are provided so you can build on the same structure as the runnable example.
+- **2026-12-07:** Released v2.0 for Isaac Lab 3.1 and RSL-RL 6. The version for Isaac Lab 2.2 is tagged v1.0 and kept
+  on the `legacy` branch.
+- **2025-11-24:** Initial release.
+
+## Overview
+
+The two methods differ in where the world model gets its data. The grey tags name the code that implements each
+step:
+
+![Method cards of RWM and RWM-U with the classes, functions and settings that implement each step](docs/method_cards.svg)
+
+The learning algorithm (`MBPOPPO` and `RecurrentDynamics`) lives in `rsl_rl_rwm`, a fork of RSL-RL. This project holds
+the Isaac Lab tasks, the imagined task and the configurations for ANYmal D and Unitree G1. It registers three tasks
+per robot, where `<Robot>` is `AnymalD` or `G1`:
+
+| Task | Purpose |
+|---|---|
+| `RoboticWorldModel-Velocity-Flat-<Robot>-WorldModel` | Phase 1: PPO on flat terrain with 4096 simulated robots; the world model is fitted to their experience. |
+| `RoboticWorldModel-Velocity-Flat-<Robot>-Imagination` | Phase 2: MBPO-PPO mostly on imagined rollouts; the world model keeps being updated on simulator experience. |
+| `RoboticWorldModel-Velocity-Flat-<Robot>-Visualize` | Simulated robots next to the autoregressive predictions of the world model. |
+
+The commands outside the robot subsections use ANYmal D. For Unitree G1, replace `AnymalD` with `G1` and `anymal_d`
+with `g1`.
 
 ## Installation
+
+Clone this project and `rsl_rl_rwm` next to a source checkout of Isaac Lab:
+
+```
+<workspace>/IsaacLab
+<workspace>/rsl_rl_rwm
+<workspace>/robotic_world_model
+```
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then create the project environment. The default
 environment uses the Newton backend and does not install Isaac Sim:
@@ -25,122 +93,237 @@ environment uses the Newton backend and does not install Isaac Sim:
 uv sync
 ```
 
-This project's `pyproject.toml` uses editable relative paths to an Isaac Lab source checkout. Update
-`[tool.uv.sources]` if either directory moves.
+`pyproject.toml` refers to the Isaac Lab and RSL-RL checkouts with editable relative paths; update
+`[tool.uv.sources]` if a directory moves. The project forwards every optional extra of Isaac Lab, e.g.
+`uv run --extra isaacsim ...` for PhysX.
 
-The project forwards every optional extra declared by the Isaac Lab package used to create it, including physics,
-rendering, visualizer, RL, teleoperation, and development features. Inspect `pyproject.toml` for the complete list and
-pass each required extra to `uv run`:
+The dataset and the provided checkpoints are stored with [Git LFS](https://git-lfs.com); fetch them with
+`git lfs pull`.
 
-```bash
-# Standalone OV PhysX
-uv run --extra ovphysx isaaclab random_agent --task <TASK_NAME> physics=ovphysx
+## Online learning
 
-# Isaac Sim with PhysX and RTX rendering
-uv run --extra isaacsim isaaclab random_agent --task <TASK_NAME> physics=isaacsim_physx
+Online learning has two phases:
 
-# Isaac Sim with the Rerun visualizer
-uv run --extra isaacsim --extra rerun isaaclab random_agent --task <TASK_NAME> --viz rerun
-```
+- **Phase 1, world model:** 4096 simulated robots. The policy is trained with plain PPO on simulator rollouts, and
+  the world model is fitted to their experience. Nothing is imagined.
+- **Phase 2, imagination:** the policy is trained on rollouts imagined by the world model, which keeps being
+  updated on the experience of **only a single or a few** simulated robots.
 
-The `all` extra forwards Isaac Lab's `all` selection. The `ov` extra installs both the `ovphysx` and `ovrtx` runtimes;
-you can also select either independently. Commit `pyproject.toml` and `uv.lock` so collaborators use the same
-environment.
+Phase 2 takes the world model of a phase 1 checkpoint, e.g. the provided `world_model.pt` of the robot. The policy
+is trained from scratch, and the replay buffer keeps all simulator experience of the run.
 
-## Run the tasks
+### ANYmal D
 
-Replace the placeholders below with a task listed above and a selected RL library.
+The tasks take the robot, rewards, commands and events of Isaac Lab's `Isaac-Velocity-Flat-AnymalD` unchanged.
 
-```bash
-# List this project's environments and their available presets
-uv run isaaclab list_envs --show_presets
+Phase 2 runs only 10 simulated robots (`scene.num_envs = 10` of `AnymalDFlatImaginationEnvCfg`).
 
-# Exercise an environment without a trained policy
-uv run isaaclab zero_agent --task <TASK_NAME> --num_envs 16
-uv run isaaclab random_agent --task <TASK_NAME> --num_envs 16
-
-# Train and play
-uv run isaaclab train --rl_library <RL_LIBRARY> --task <TASK_NAME>
-uv run isaaclab play --rl_library <RL_LIBRARY> --task <TASK_NAME> --checkpoint latest
-
-# Distributed training
-uv run isaaclab train_multigpu --rl_library <RL_LIBRARY> --task <TASK_NAME> --num_gpus 2
-
-# Benchmark startup, runtime, training, or play
-uv run isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1000
-uv run isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
-```
-
-Use `physics=<PRESET>` to select one of the presets shown by `isaaclab list_envs`.
-
-## Project structure
-
-Task families live in `src/robotic_world_model/tasks`. Within a manager-based family, task-wide MDP terms live in `mdp`, while
-robot-specific scenes, registrations, and agent configurations live in `config/anymal_d`. Add another robot by
-creating a sibling of `config/anymal_d`; add another task by creating a sibling task-family directory.
-
-## Project assets
-
-Keep project-owned USD files and related data under `src/robotic_world_model/assets/data`. The asset module exposes a
-stable path that works from an editable checkout and an installed wheel:
-
-```python
-from robotic_world_model.assets import ROBOTIC_WORLD_MODEL_ASSETS_DIR
-
-robot_usd_path = ROBOTIC_WORLD_MODEL_ASSETS_DIR / "robots" / "my_robot.usd"
-```
-
-Keep asset configuration in the `robotic_world_model.assets` package and pass `str(robot_usd_path)` to configuration fields that
-expect a string. USD files are configured for Git LFS by the project's `.gitattributes`; install Git LFS before adding
-large binary assets.
-
-## Development
-
-Run the registration test and code-quality checks through the project environment:
+Run phase 1 and phase 2:
 
 ```bash
-uv run pytest
-uv run pre-commit run --all-files
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-WorldModel
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-Imagination \
+    --checkpoint src/robotic_world_model/assets/data/anymal_d/world_model.pt
 ```
 
-The test helpers under `source/isaaclab_tasks/test` in the Isaac Lab repository are not part of the installed
-`isaaclab_tasks` package. Keep test fixtures in this project and use public Isaac Lab APIs. If you copy
-`env_test_utils.py`, it becomes vendored code whose upstream changes you must track.
+### Unitree G1
 
-To configure VS Code or Cursor, run the `setup_python_env` task or invoke its command directly:
+The tasks take the robot, rewards, commands and events of Isaac Lab's `Isaac-Velocity-Flat-G1` unchanged.
+
+Phase 2 runs only a single simulated robot (`scene.num_envs = 1` of `G1FlatImaginationEnvCfg`), with a smaller entropy
+bonus than phase 1 (`entropy_coef = 0.002`).
+
+Run phase 1 and phase 2:
 
 ```bash
-uv run isaaclab --editor
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-G1-WorldModel
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-G1-Imagination \
+    --checkpoint src/robotic_world_model/assets/data/g1/world_model.pt
 ```
 
-The setup command selects the active interpreter and writes a git-ignored `pyrightconfig.json`. The resulting
-configuration inherits the project's checked-in Pyright settings and adds the Isaac Sim extensions, project `src` root,
-and any Isaac Lab packages discovered in the active Python environment. This supports both Pylance in VS Code and
-basedpyright in Cursor.
+Phase 1 needs `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` on a GPU with 24 GB of memory, which keeps the
+memory reserved by PyTorch close to what it uses. The Docker and cluster setups export it; export it as well when
+running with `uv run` directly.
 
-In VS Code, use Pylance and select the interpreter that ran the setup command. In Cursor, install the
-[basedpyright extension](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright) instead of
-Pylance, select the same interpreter, and reload the window. Both language servers read `pyrightconfig.json`.
+### Policy and world model sources
 
-When using the `isaacsim` extra, include it while generating the editor configuration so the command can discover the
-Isaac Sim installation:
+The policy and the world model of phase 2 can also start from other sources. Phase 2 loads the policy and its
+training state from a checkpoint only with `agent.algorithm.load_policy=true`, which is also how a phase 2 run is
+resumed:
+
+| Policy | World model | Arguments |
+|---|---|---|
+| From scratch | Checkpoint | `--checkpoint <checkpoint>` |
+| Checkpoint | Same checkpoint | `--checkpoint <checkpoint> agent.algorithm.load_policy=true` |
+| Checkpoint | Another checkpoint | `--checkpoint <checkpoint> agent.algorithm.load_policy=true agent.algorithm.world_model_cfg.load_path=<checkpoint>` |
+| Checkpoint | From scratch | `--checkpoint <checkpoint> agent.algorithm.load_policy=true agent.algorithm.load_world_model=false` |
+
+### Play and visualization
+
+Play a policy in simulation, or score it with `--evaluate`. The `rsl_rl_ppo_cfg_entry_point` agent loads only the
+policy of a checkpoint:
 
 ```bash
-uv run --extra isaacsim isaaclab --editor
+uv run isaaclab play --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-WorldModel \
+    --agent rsl_rl_ppo_cfg_entry_point --checkpoint <checkpoint> [--evaluate]
 ```
 
-For an Isaac Sim binaries installation that is not available in the project environment, provide its path explicitly:
+Compare the simulation with the autoregressive predictions of the world model. The environments form pairs of a
+simulated robot and a robot that shows the predictions. The predicted robot follows the simulated one for
+`history_length` steps after every reset and then continues on its own predictions:
 
 ```bash
-# Linux
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
-
-# Windows
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
+uv run isaaclab play --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-Visualize \
+    --checkpoint logs/rsl_rl/anymal_d_flat/<run>_world_model/model_<iteration>.pt --viz newton
 ```
 
-## Troubleshooting
+The tasks default to the Newton backend. Append `physics=physx` to simulate with PhysX instead. Add `--video` to
+record a clip without a viewer, which needs the `video` extra of Isaac Lab.
 
-If Pylance or basedpyright cannot resolve modules, confirm that the selected interpreter matches the one used to run the
-setup command, then reload the editor window. To add a missing extension or reduce indexing memory, edit the `extraPaths`
-array in the root `pyrightconfig.json`; remove simulator extension directories that the project does not use.
+## Offline learning
+
+Offline learning optimizes a policy without a simulator, from a recorded dataset and a frozen world model ensemble of
+five members. The policy is trained from scratch with the settings of phase 2, on imagined rollouts only. The
+rollouts start from the states of the dataset, and the reward of every imagined step is penalized with the
+disagreement of the ensemble members, weighted by `uncertainty_penalty_weight`. Score the policy in simulation with
+the play command above.
+
+The ensemble itself comes from phase 1, i.e. from simulation; only the policy optimization is offline. To fit an
+ensemble yourself, run phase 1 with five members. A batch of 2000 forecast windows per member fits a GPU with 24 GB
+of memory.
+
+The provided dataset of each robot, `state_action_data_0.csv`, holds 10000 steps of one robot under a phase 1
+policy, recorded with Newton. Each row holds the physical state, the action that led to it, and the contact and
+termination labels observed with it. Override the dataset with `agent.dataset_path=<csv or directory>`.
+
+Offline learning can also continue a policy: `--checkpoint <checkpoint> agent.algorithm.load_policy=true` of
+`scripts/train_offline.py` loads the policy of a checkpoint as in phase 2, while the world model still comes from
+`load_path`.
+
+### ANYmal D
+
+Optimize the policy with the provided ensemble, or fit an ensemble:
+
+```bash
+uv run isaaclab -p scripts/train_offline.py \
+    agent.algorithm.world_model_cfg.load_path=src/robotic_world_model/assets/data/anymal_d/world_model_ensemble.pt
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-WorldModel \
+    agent.algorithm.world_model_cfg.model.ensemble_size=5 agent.algorithm.world_model_cfg.batch_size=2000
+```
+
+The settings that differ from phase 2:
+
+- **Iterations:** 8000.
+- **Penalty:** `uncertainty_penalty_weight = -0.02`.
+- **Limit on the imagined states:** they may leave the range of the dataset states by five times that range
+  (`state_bound_margin = 5.0`), as the dataset covers a narrower range of states than the experience of a run with
+  a simulator.
+- **Imagined episodes:** they last up to 256 steps (`max_imagined_episode_length = 256`).
+
+### Unitree G1
+
+Optimize the policy with the provided ensemble, or fit an ensemble:
+
+```bash
+uv run isaaclab -p scripts/train_offline.py --task RoboticWorldModel-Velocity-Flat-G1-Imagination \
+    agent.algorithm.world_model_cfg.load_path=src/robotic_world_model/assets/data/g1/world_model_ensemble.pt
+uv run isaaclab train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-G1-WorldModel \
+    agent.algorithm.world_model_cfg.model.ensemble_size=5 agent.algorithm.world_model_cfg.batch_size=2000
+```
+
+The settings that differ from phase 2:
+
+- **Iterations:** 5000.
+- **Penalty:** `uncertainty_penalty_weight = -0.001`.
+- **Limit on the imagined states:** they may leave the range of the dataset states by half that range
+  (`state_bound_margin = 0.5`, the default).
+- **Action noise and entropy bonus:** those of phase 1 (`init_std = 1.0`, `entropy_coef = 0.008`).
+- **Imagined commands:** they change every 5 to 6 s (`command_resampling_time_range = (5.0, 6.0)`), i.e. once at the
+  start of an imagined episode.
+
+## Configuration
+
+The paths are relative to `src/robotic_world_model`:
+
+- `tasks/velocity/config/<robot>/flat_env_cfg.py` defines the observation groups of the world model: `state` (input
+  and output of the model), `goal` (velocity command) and `labels` (contact events and termination).
+- `tasks/velocity/rwm.py` computes the observations, rewards and terminations of imagined states from the
+  configuration of the environment.
+- `tasks/velocity/config/<robot>/agents/rsl_rl_rwm_cfg.py` holds the world model, replay and imagination settings,
+  e.g. `ensemble_size`, `history_length`, `window_length`, `num_imagined_envs` and `uncertainty_penalty_weight`.
+  `label_lookahead` is the number of following steps within which a base contact makes a step terminal for the world
+  model.
+
+## Provided checkpoints
+
+`src/robotic_world_model/assets/data/anymal_d` and `src/robotic_world_model/assets/data/g1` each hold two phase 1
+checkpoints trained with the Newton backend, so phase 2 and offline learning can run without phase 1. Each
+checkpoint also contains the PPO policy of its run.
+
+| Checkpoint | World model | Use |
+|---|---|---|
+| `world_model.pt` | Single model | Phase 2 of online learning |
+| `world_model_ensemble.pt` | Ensemble of five members | Offline learning |
+
+## Docker
+
+`docker/` extends the Isaac Lab image with this project and the RSL-RL checkout. Build the Isaac Lab image and the
+project image:
+
+```bash
+python3 ../IsaacLab/docker/container.py build base
+docker compose --file docker/docker-compose.yaml --env-file docker/.env.base build
+```
+
+Start the container and open a shell in it. The project and `rsl_rl_rwm` are mounted from the host, so the container
+runs the code of the two checkouts and writes its logs to `logs/` in the project directory:
+
+```bash
+docker compose --file docker/docker-compose.yaml --env-file docker/.env.base up --detach
+docker exec --interactive --tty isaac-lab-rwm bash
+```
+
+Inside the container, the commands of this document use the environment of the image. Replace `uv run isaaclab`
+with `uv run --project $ISAACLAB_PATH --no-sync isaaclab`:
+
+```bash
+uv run --project $ISAACLAB_PATH --no-sync isaaclab train --rl_library rsl_rl \
+    --task RoboticWorldModel-Velocity-Flat-AnymalD-WorldModel
+```
+
+Stop the container with `docker compose --file docker/docker-compose.yaml --env-file docker/.env.base down`.
+
+## Cluster
+
+`docker/cluster` runs the project image on a SLURM cluster with Apptainer, following the
+[Isaac Lab cluster guide](https://isaac-sim.github.io/IsaacLab/main/source/features/hpc_clusters.html).
+Set the cluster paths in `docker/cluster/.env.cluster` and the job resources in `docker/cluster/submit_job_slurm.sh`,
+build the project image as described under [Docker](#docker), then:
+
+```bash
+# export the image to the cluster
+./docker/cluster/cluster_interface.sh push
+# submit a job with the arguments of the isaaclab command
+./docker/cluster/cluster_interface.sh job train --rl_library rsl_rl --task RoboticWorldModel-Velocity-Flat-AnymalD-WorldModel
+```
+
+Jobs run the synced code of this project and of `rsl_rl_rwm`, so the image only has to be rebuilt when Isaac Lab or
+its dependencies change. Logs are written to `logs/` in the project directory on the cluster, and checkpoints are
+addressed inside the container as `/workspace/robotic_world_model/logs/...`.
+
+## Citation
+
+```bibtex
+@article{li2025robotic,
+  title={Robotic World Model: A Neural Network Simulator for Robust Policy Optimization in Robotics},
+  author={Li, Chenhao and Krause, Andreas and Hutter, Marco},
+  journal={arXiv preprint arXiv:2501.10100},
+  year={2025}
+}
+@article{li2025uncertainty,
+  title={Uncertainty-Aware Robotic World Model Makes Offline Model-Based Reinforcement Learning Work on Real Robots},
+  author={Li, Chenhao and Krause, Andreas and Hutter, Marco},
+  journal={arXiv preprint arXiv:2504.16680},
+  year={2025}
+}
+```

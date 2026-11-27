@@ -15,3 +15,5 @@ wandb/
 .vscode/settings.json
 .vscode/launch.json
 pyrightconfig.json
+
+docker/cluster/exports/

@@ -3,9 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-from isaaclab.envs.mdp import *  # noqa: F401, F403
+__all__ = [
+    "body_contact",
+    "body_planar_speed",
+]
 
-from .events import reset as reset
-from .observations import observation as observation
-from .rewards import reward as reward
-from .terminations import termination as termination
+from isaaclab_tasks.core.velocity.mdp import *
+
+from .observations import body_contact, body_planar_speed
