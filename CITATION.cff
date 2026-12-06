@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+title: "Robotic World Model"
+message: "If you use this work, please cite the following paper."
+repository-code: "https://github.com/leggedrobotics/robotic_world_model"
+license: BSD-3-Clause
+version: 0.1.0
+type: software
+authors:
+  - family-names: Li
+    given-names: Chenhao
+  - family-names: Krause
+    given-names: Andreas
+  - family-names: Hutter
+    given-names: Marco
+keywords:
+  - reinforcement learning
+  - model-based reinforcement learning
+  - world model
+  - robotics
+  - Isaac Lab
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Li
+      given-names: Chenhao
+    - family-names: Krause
+      given-names: Andreas
+    - family-names: Hutter
+      given-names: Marco
+  title: "Robotic World Model: A Neural Network Simulator for Robust Policy Optimization in Robotics"
+  journal: "arXiv preprint"
+  doi: 10.48550/arXiv.2501.10100
+  url: "https://arxiv.org/abs/2501.10100"
+  year: 2025
+references:
+  - type: article
+    authors:
+      - family-names: Li
+        given-names: Chenhao
+      - family-names: Krause
+        given-names: Andreas
+      - family-names: Hutter
+        given-names: Marco
+    title: "Uncertainty-Aware Robotic World Model Makes Offline Model-Based Reinforcement Learning Work on Real Robots"
+    journal: "arXiv preprint"
+    doi: 10.48550/arXiv.2504.16680
+    url: "https://arxiv.org/abs/2504.16680"
+    year: 2025

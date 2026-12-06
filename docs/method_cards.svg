@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1240" width="1400" height="1240" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-labelledby="fig-title fig-desc">
+  <title id="fig-title">Method cards</title>
+  <desc id="fig-desc">RWM adapts a world model online from the data of a single simulated or real robot and updates the policy in imagination. RWM-U uses an uncertainty-aware world model with a fixed offline dataset and learns the policy purely in imagination, without any interaction. Each step is annotated with the class, function, setting or file that implements it.</desc>
+  <defs>
+    <marker id="head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c2410c"/></marker>
+    <marker id="head-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker>
+    <marker id="head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6b6862"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1400" height="1240" fill="#faf9f7"/>
+  <text x="80" y="118" font-size="44" font-weight="800" fill="#1c1b19" letter-spacing="-0.5">Method cards</text>
+  <text x="80" y="166" font-size="21" fill="#44423e">RWM keeps learning online from a single sim/real robot. RWM-U learns fully offline from a fixed dataset.</text>
+  <g>
+    <rect x="80" y="226" width="595" height="860" rx="22" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+    <text x="120" y="286" font-size="30" font-weight="800" fill="#c2410c">RWM <tspan font-size="24" font-weight="500">2025</tspan></text>
+    <text x="120" y="322" font-size="16" font-weight="600" letter-spacing="1.6" fill="#c2410c">ONLINE</text>
+    <rect x="120" y="340" width="376.0" height="24" rx="5" fill="#efede8"/><text x="128" y="356.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="360.0" lengthAdjust="spacingAndGlyphs">isaaclab train · AnymalDFlatImaginationRunnerCfg</text>
+    <rect x="155" y="392" width="445" height="128" rx="12" fill="#fff5ec" stroke="#c2410c" stroke-width="2"/>
+    <g fill="none" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="187" y="444" width="30" height="24" rx="6"/><path d="M202 444 V436"/><path d="M187 456 H182 M217 456 H222"/><path d="M194 468 V474 M210 468 V474"/></g><circle cx="202" cy="434" r="2.6" fill="#c2410c"/><circle cx="196" cy="455" r="2.6" fill="#c2410c"/><circle cx="208" cy="455" r="2.6" fill="#c2410c"/>
+    <text x="242" y="434" font-size="21" font-weight="700" fill="#1c1b19">ONE sim/real robot</text>
+    <text x="242" y="460" font-size="16" fill="#c2410c">Keeps collecting; dynamics may change</text>
+    <rect x="242" y="476" width="226.0" height="24" rx="5" fill="#efede8"/><text x="250" y="492.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="210.0" lengthAdjust="spacingAndGlyphs">AnymalDFlatImaginationEnvCfg</text>
+    <path d="M377.5 520 V622" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#head-red)"/>
+    <text x="394" y="552" font-size="15" fill="#c2410c">scarce online data</text>
+    <rect x="394" y="562" width="218.5" height="24" rx="5" fill="#efede8"/><text x="402" y="578.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="202.5" lengthAdjust="spacingAndGlyphs">RecurrentDynamics.observe()</text>
+    <rect x="155" y="624" width="445" height="128" rx="12" fill="#ffffff" stroke="#d9d6d0" stroke-width="1.5"/>
+    <text x="181" y="666" font-size="21" font-weight="700" fill="#1c1b19">World model</text>
+    <text x="181" y="692" font-size="16" fill="#44423e">Trained and adapted online</text>
+    <rect x="181" y="708" width="286.0" height="24" rx="5" fill="#efede8"/><text x="189" y="724.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="270.0" lengthAdjust="spacingAndGlyphs">RecurrentWorldModel · compute_loss()</text>
+    <path d="M377.5 752 V854" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#head-red)"/>
+    <text x="394" y="780" font-size="15" fill="#c2410c">imagination rollouts</text>
+    <rect x="394" y="790" width="196.0" height="24" rx="5" fill="#efede8"/><text x="402" y="806.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="180.0" lengthAdjust="spacingAndGlyphs">RecurrentDynamics.step()</text>
+    <rect x="394" y="818" width="166.0" height="24" rx="5" fill="#efede8"/><text x="402" y="834.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="150.0" lengthAdjust="spacingAndGlyphs">VelocityTrackingTask</text>
+    <rect x="155" y="856" width="445" height="128" rx="12" fill="#ffffff" stroke="#d9d6d0" stroke-width="1.5"/>
+    <text x="181" y="898" font-size="21" font-weight="700" fill="#1c1b19">Policy</text>
+    <text x="181" y="924" font-size="16" fill="#44423e">Updated in imagination, deployed back</text>
+    <rect x="181" y="940" width="136.0" height="24" rx="5" fill="#efede8"/><text x="189" y="956.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="120.0" lengthAdjust="spacingAndGlyphs">MBPOPPO.update()</text>
+    <path d="M600 920 H640 V456 H603" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#head-red)"/>
+    <text x="120" y="1036" font-size="19" fill="#1c1b19"><tspan font-weight="700" fill="#c2410c">Goal:</tspan> real-world online learning.</text>
+  </g>
+  <g>
+    <rect x="725" y="226" width="595" height="860" rx="22" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="765" y="286" font-size="30" font-weight="800" fill="#1d4ed8">RWM-U <tspan font-size="24" font-weight="500">2025</tspan></text>
+    <text x="765" y="322" font-size="16" font-weight="600" letter-spacing="1.6" fill="#1d4ed8">OFFLINE</text>
+    <rect x="765" y="340" width="421.0" height="24" rx="5" fill="#efede8"/><text x="773" y="356.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="405.0" lengthAdjust="spacingAndGlyphs">scripts/train_offline.py · AnymalDFlatOfflineRunnerCfg</text>
+    <rect x="800" y="392" width="445" height="128" rx="12" fill="#eef4ff" stroke="#1d4ed8" stroke-width="2"/>
+    <g fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="847" cy="442" rx="13" ry="5.5"/><path d="M834 442 V468 A13 5.5 0 0 0 860 468 V442"/><path d="M834 455 A13 5.5 0 0 0 860 455"/></g>
+    <text x="887" y="434" font-size="21" font-weight="700" fill="#1c1b19">Fixed offline dataset</text>
+    <text x="887" y="460" font-size="16" fill="#1d4ed8">No new data can be collected</text>
+    <rect x="887" y="476" width="286.0" height="24" rx="5" fill="#efede8"/><text x="895" y="492.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="270.0" lengthAdjust="spacingAndGlyphs">DatasetEnv · state_action_data_0.csv</text>
+    <path d="M1022.5 520 V622" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#head-blue)"/>
+    <text x="1039" y="552" font-size="15" fill="#1d4ed8">logged data only</text>
+    <rect x="1039" y="562" width="218.5" height="24" rx="5" fill="#efede8"/><text x="1047" y="578.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="202.5" lengthAdjust="spacingAndGlyphs">RecurrentDynamics.observe()</text>
+    <rect x="800" y="624" width="445" height="128" rx="12" fill="#ffffff" stroke="#d9d6d0" stroke-width="1.5"/>
+    <text x="826" y="666" font-size="21" font-weight="700" fill="#1c1b19">Uncertainty-aware world model</text>
+    <text x="826" y="692" font-size="16" fill="#44423e">Trained only on logged data</text>
+    <rect x="826" y="708" width="293.5" height="24" rx="5" fill="#efede8"/><text x="834" y="724.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="277.5" lengthAdjust="spacingAndGlyphs">RecurrentWorldModel · ensemble_size=5</text>
+    <path d="M1022.5 752 V854" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#head-blue)"/>
+    <text x="1039" y="780" font-size="15" fill="#1d4ed8">imagination rollouts</text>
+    <rect x="1039" y="790" width="196.0" height="24" rx="5" fill="#efede8"/><text x="1047" y="806.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="180.0" lengthAdjust="spacingAndGlyphs">RecurrentDynamics.step()</text>
+    <rect x="1039" y="818" width="211.0" height="24" rx="5" fill="#efede8"/><text x="1047" y="834.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="195.0" lengthAdjust="spacingAndGlyphs">uncertainty_penalty_weight</text>
+    <rect x="800" y="856" width="445" height="128" rx="12" fill="#ffffff" stroke="#d9d6d0" stroke-width="1.5"/>
+    <text x="826" y="898" font-size="21" font-weight="700" fill="#1c1b19">Policy</text>
+    <text x="826" y="924" font-size="16" fill="#44423e">Learned purely in imagination</text>
+    <rect x="826" y="940" width="331.0" height="24" rx="5" fill="#efede8"/><text x="834" y="956.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="315.0" lengthAdjust="spacingAndGlyphs">MBPOPPO.update() · use_real_rollouts=False</text>
+    <path d="M1247 920 H1285 V456 H1247" fill="none" stroke="#6b6862" stroke-width="2" stroke-dasharray="7 6"/>
+    <circle cx="1285" cy="688" r="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <path d="M1278 681 L1292 695 M1292 681 L1278 695" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round"/>
+    <text x="765" y="1036" font-size="19" fill="#1c1b19"><tspan font-weight="700" fill="#1d4ed8">Even harder:</tspan> no interaction at all.</text>
+  </g>
+  <path d="M80 1138 H1318" fill="none" stroke="#6b6862" stroke-width="1.6" marker-end="url(#head-ink)"/>
+  <text x="700" y="1170" font-size="17" text-anchor="middle" fill="#44423e">Less data available to the world model → harder learning problem</text>
+  <rect x="80" y="1192" width="46.0" height="24" rx="5" fill="#efede8"/><text x="88" y="1208.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#3b3935" textLength="30.0" lengthAdjust="spacingAndGlyphs">Name</text>
+  <text x="136.0" y="1209" font-size="14" fill="#6b6862">class, function, setting or file in the code</text>
+</svg>

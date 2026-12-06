@@ -1,0 +1,35 @@
+x-default-isaac-lab-deploy: &default-isaac-lab-deploy
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [ gpu ]
+
+services:
+  isaac-lab-rwm:
+    env_file: .env.base
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+      additional_contexts:
+        rsl_rl: ../../rsl_rl_rwm
+      args:
+        - ISAACLAB_BASE_IMAGE_ARG=${ISAACLAB_BASE_IMAGE}
+        - DOCKER_PROJECT_PATH_ARG=${DOCKER_PROJECT_PATH}
+        - DOCKER_RSL_RL_PATH_ARG=${DOCKER_RSL_RL_PATH}
+    image: isaac-lab-rwm
+    container_name: isaac-lab-rwm
+    volumes:
+      - type: bind
+        source: ../
+        target: ${DOCKER_PROJECT_PATH}
+      - type: bind
+        source: ../../rsl_rl_rwm
+        target: ${DOCKER_RSL_RL_PATH}
+    network_mode: host
+    deploy: *default-isaac-lab-deploy
+    # This is the entrypoint for the container
+    entrypoint: bash
+    stdin_open: true
+    tty: true
