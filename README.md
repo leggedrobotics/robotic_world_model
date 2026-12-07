@@ -78,13 +78,15 @@ with `g1`.
 
 ## Installation
 
-Clone this project and `rsl_rl_rwm` next to a source checkout of Isaac Lab:
+Clone this project and `rsl_rl_rwm` next to a source checkout of the `main` branch of Isaac Lab:
 
 ```
 <workspace>/IsaacLab
 <workspace>/rsl_rl_rwm
 <workspace>/robotic_world_model
 ```
+
+This version was tested with commit `b394817` of Isaac Lab.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then create the project environment. The default
 environment uses the Newton backend and does not install Isaac Sim:
@@ -94,8 +96,9 @@ uv sync
 ```
 
 `pyproject.toml` refers to the Isaac Lab and RSL-RL checkouts with editable relative paths; update
-`[tool.uv.sources]` if a directory moves. The project forwards every optional extra of Isaac Lab, e.g.
-`uv run --extra isaacsim ...` for PhysX.
+`[tool.uv.sources]` if a directory moves. It also repeats the dependency overrides of Isaac Lab, e.g. the Newton
+revision, which have to follow `[tool.uv]` of Isaac Lab's `pyproject.toml` when another commit of Isaac Lab changes
+them. The project forwards every optional extra of Isaac Lab, e.g. `uv run --extra isaacsim ...` for PhysX.
 
 The dataset and the provided checkpoints are stored with [Git LFS](https://git-lfs.com); fetch them with
 `git lfs pull`.

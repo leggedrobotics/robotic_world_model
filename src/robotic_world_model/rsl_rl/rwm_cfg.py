@@ -159,10 +159,10 @@ class RslRlMbpoPpoAlgorithmCfg(RslRlPpoAlgorithmCfg):
 
 @configclass
 class RslRlMbpoPpoRunnerCfg(RslRlOnPolicyRunnerCfg):
-    """On-policy runner with physical successors on every step."""
+    """On-policy runner with the physical successors of finished episodes."""
 
-    final_obs_every_step: bool = True
-    """Capture physical observations before resets and interval events on every step."""
+    compute_final_obs: bool = True
+    """Record the observations before resets as the successors of finished episodes."""
 
     algorithm: RslRlMbpoPpoAlgorithmCfg = MISSING
     """MBPO-PPO learning, task and replay configuration."""
